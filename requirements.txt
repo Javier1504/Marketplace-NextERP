@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+SQLAlchemy>=2.0
+python-jose>=3.3
+passlib>=1.7
+pydantic>=2.6
+python-multipart>=0.0.9

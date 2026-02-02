@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buyer Shop - ElectronMarketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <div class="fixed inset-0 -z-10">
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-950 to-black"></div>
+    <div class="absolute inset-0 opacity-[0.08]
+      [background-image:linear-gradient(rgba(255,255,255,.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.9)_1px,transparent_1px)]
+      [background-size:52px_52px]"></div>
+    <div class="absolute -top-40 left-[-10rem] h-[26rem] w-[26rem] rounded-full bg-cyan-500/10 blur-3xl"></div>
+    <div class="absolute -bottom-40 right-[-10rem] h-[26rem] w-[26rem] rounded-full bg-fuchsia-500/10 blur-3xl"></div>
+  </div>
+
+  <div class="max-w-6xl mx-auto p-6 space-y-6">
+    <header class="flex items-start justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 rounded-2xl border border-white/10 bg-white/5 grid place-items-center">
+          <span class="text-sm font-bold tracking-wide text-cyan-200">EM</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight">
+            Buyer <span class="text-cyan-300">Shop</span>
+          </h1>
+          <p class="text-sm text-slate-400">Katalog • Keranjang • History • Invoice</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="btnLogout"
+          class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm
+                 text-slate-200/90 hover:bg-white/10 hover:text-white transition">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <div id="banner" class="hidden rounded-2xl border border-rose-400/20 bg-rose-500/10 p-3 text-sm text-rose-200"></div>
+
+    <section class="grid lg:grid-cols-3 gap-6">
+      <!-- Katalog -->
+      <div class="lg:col-span-2 rounded-3xl border border-white/10 bg-slate-900/40 backdrop-blur p-5 shadow-xl shadow-black/30 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">Katalog</h2>
+          <button id="btnRefresh" class="text-sm text-slate-300 hover:text-cyan-200 underline underline-offset-4">Refresh</button>
+        </div>
+
+        <div class="overflow-auto rounded-2xl border border-white/10">
+          <table class="min-w-full text-sm">
+            <thead class="text-left text-slate-400 border-b border-white/10 bg-black/20">
+              <tr>
+                <th class="py-3 px-4">SKU</th>
+                <th class="py-3 px-4">Nama</th>
+                <th class="py-3 px-4">Harga</th>
+                <th class="py-3 px-4">Qty</th>
+                <th class="py-3 px-4"></th>
+              </tr>
+            </thead>
+            <tbody id="tblCatalog" class="[&>tr:hover]:bg-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Keranjang -->
+      <div class="rounded-3xl border border-white/10 bg-slate-900/40 backdrop-blur p-5 shadow-xl shadow-black/30 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">Keranjang</h2>
+          <button id="btnClearCart" class="text-sm text-slate-300 hover:text-rose-200 underline underline-offset-4">Clear</button>
+        </div>
+
+        <div id="cartList" class="space-y-2"></div>
+
+        <div class="border-t border-white/10 pt-3 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-400">Total</span>
+            <span id="cartTotal" class="font-semibold text-cyan-200">Rp0</span>
+          </div>
+          <button id="btnCheckout"
+            class="w-full rounded-2xl py-3 font-semibold
+                   bg-cyan-500 text-slate-950 hover:bg-cyan-400 active:bg-cyan-600 transition
+                   shadow-md shadow-cyan-500/10">
+            Checkout
+          </button>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Setelah checkout, admin perlu <b class="text-slate-200">Confirm</b>.
+            Jika sudah <b class="text-slate-200">CONFIRMED</b>, kamu bisa <b class="text-slate-200">Pay</b>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="rounded-3xl border border-white/10 bg-slate-900/40 backdrop-blur p-5 shadow-xl shadow-black/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold">History (My Sales Orders)</h2>
+        <button id="btnRefreshOrders" class="text-sm text-slate-300 hover:text-cyan-200 underline underline-offset-4">Refresh</button>
+      </div>
+
+      <div class="overflow-auto rounded-2xl border border-white/10">
+        <table class="min-w-full text-sm">
+          <thead class="text-left text-slate-400 border-b border-white/10 bg-black/20">
+            <tr>
+              <th class="py-3 px-4">SO</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Lines</th>
+              <th class="py-3 px-4">Invoice</th>
+              <th class="py-3 px-4">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tblOrders" class="[&>tr:hover]:bg-white/5"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+<script>
+  // @ts-nocheck
+  const banner = document.getElementById('banner');
+  const qs = (id) => document.getElementById(id);
+
+  function showErr(e) {
+    banner.classList.remove('hidden');
+    banner.textContent = e?.message || String(e);
+  }
+  function clearErr() {
+    banner.classList.add('hidden');
+    banner.textContent = '';
+  }
+
+  function getToken() { return localStorage.getItem('token'); }
+  function clearToken() { localStorage.removeItem('token'); }
+
+  async function api(path, opts={}) {
+    const headers = opts.headers || {};
+    const token = getToken();
+    if (!token) throw new Error('Belum login. Kembali ke /ui/login');
+    headers['Authorization'] = `Bearer ${token}`;
+    if (!headers['Content-Type'] && opts.body && typeof opts.body === 'string') headers['Content-Type'] = 'application/json';
+    opts.headers = headers;
+    const res = await fetch(path, opts);
+    const ct = res.headers.get('content-type') || '';
+    const body = ct.includes('application/json') ? await res.json() : await res.text();
+    if (!res.ok) throw new Error(body?.detail || body || 'Request failed');
+    return body;
+  }
+
+  async function ensureBuyer() {
+    const me = await api('/auth/me');
+    if (me.role !== 'buyer') throw new Error('Akun ini bukan buyer.');
+  }
+
+  function rupiah(n) {
+    try { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(n); }
+    catch { return String(n); }
+  }
+
+  // ---- cart ----
+  let catalog = [];
+  const cart = new Map(); // item_id -> qty
+
+  function cartLines() {
+    return Array.from(cart.entries()).map(([item_id, qty]) => ({ item_id, qty }));
+  }
+
+  function renderCart() {
+    const list = qs('cartList');
+    if (cart.size === 0) {
+      list.innerHTML = '<div class="text-sm text-slate-500">Keranjang kosong.</div>';
+      qs('cartTotal').textContent = rupiah(0);
+      return;
+    }
+
+    let total = 0;
+    const rows = [];
+    for (const [item_id, qty] of cart.entries()) {
+      const it = catalog.find(x => x.id === item_id);
+      const lineTotal = (it?.price || 0) * qty;
+      total += lineTotal;
+      rows.push(`
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/20 p-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${it?.name || 'Item'}</div>
+            <div class="text-xs text-slate-400 font-mono">ID ${item_id} • ${rupiah(it?.price || 0)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-dec="${item_id}" class="w-9 h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition">-</button>
+            <div class="w-8 text-center font-semibold text-cyan-200">${qty}</div>
+            <button data-inc="${item_id}" class="w-9 h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition">+</button>
+            <button data-del="${item_id}" class="ml-1 text-xs underline text-slate-300 hover:text-rose-200">hapus</button>
+          </div>
+        </div>
+      `);
+    }
+    list.innerHTML = rows.join('');
+    qs('cartTotal').textContent = rupiah(total);
+
+    document.querySelectorAll('button[data-inc]').forEach(btn => btn.onclick = () => {
+      const id = Number(btn.getAttribute('data-inc'));
+      cart.set(id, (cart.get(id) || 0) + 1);
+      renderCart();
+    });
+    document.querySelectorAll('button[data-dec]').forEach(btn => btn.onclick = () => {
+      const id = Number(btn.getAttribute('data-dec'));
+      const cur = (cart.get(id) || 0) - 1;
+      if (cur <= 0) cart.delete(id); else cart.set(id, cur);
+      renderCart();
+    });
+    document.querySelectorAll('button[data-del]').forEach(btn => btn.onclick = () => {
+      const id = Number(btn.getAttribute('data-del'));
+      cart.delete(id);
+      renderCart();
+    });
+  }
+
+  // ---- catalog ----
+  function renderCatalog() {
+    const body = qs('tblCatalog');
+    body.innerHTML = catalog.map(it => `
+      <tr class="border-b border-white/10 last:border-0">
+        <td class="py-3 px-4 font-mono text-slate-200">${it.sku}</td>
+        <td class="py-3 px-4">${it.name}</td>
+        <td class="py-3 px-4">${rupiah(it.price)}</td>
+        <td class="py-3 px-4">
+          <input data-qty="${it.id}" type="number" min="1" value="1"
+            class="w-24 rounded-xl bg-black/20 border border-white/10 px-3 py-2 outline-none
+                   focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10" />
+        </td>
+        <td class="py-3 px-4">
+          <button data-add="${it.id}"
+            class="rounded-2xl bg-cyan-500 text-slate-950 px-3 py-2 text-xs font-semibold
+                   hover:bg-cyan-400 active:bg-cyan-600 transition shadow-md shadow-cyan-500/10">
+            Tambah
+          </button>
+        </td>
+      </tr>
+    `).join('');
+
+    document.querySelectorAll('button[data-add]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-add'));
+        const qtyInput = document.querySelector(`input[data-qty="${id}"]`);
+        const qty = Math.max(1, Number(qtyInput?.value || 1));
+        cart.set(id, (cart.get(id) || 0) + qty);
+        renderCart();
+      });
+    });
+  }
+
+  async function loadCatalog() {
+    clearErr();
+    catalog = await api('/items');
+    renderCatalog();
+  }
+
+  // ---- orders ----
+  function renderOrders(orders) {
+    qs('tblOrders').innerHTML = orders.map(so => {
+      const lines = (so.lines || []).map(l => `${l.item_id}×${l.qty}`).join(', ');
+      const inv = so.invoice ? `${so.invoice.invoice_no} (${rupiah(so.invoice.total)})` : '-';
+      const canPay = so.status === 'CONFIRMED' && !so.invoice;
+
+      const badge = so.status === 'CONFIRMED'
+        ? 'bg-emerald-500/10 border-emerald-400/20 text-emerald-200'
+        : 'bg-white/5 border-white/10 text-slate-200';
+
+      return `
+        <tr class="border-b border-white/10 last:border-0 align-top">
+          <td class="py-3 px-4 font-mono">#${so.id}</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center px-2 py-1 rounded-xl border ${badge} text-xs">${so.status}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-300">${lines || '-'}</td>
+          <td class="py-3 px-4 text-slate-300">${inv}</td>
+          <td class="py-3 px-4">
+            ${canPay
+              ? `<button data-pay="${so.id}" class="rounded-2xl bg-cyan-500 text-slate-950 px-3 py-2 text-xs font-semibold hover:bg-cyan-400 active:bg-cyan-600 transition shadow-md shadow-cyan-500/10">Pay</button>`
+              : `<span class="text-xs text-slate-500">-</span>`}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    document.querySelectorAll('button[data-pay]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const soId = btn.getAttribute('data-pay');
+        try {
+          await api(`/sales-orders/${soId}/pay`, { method: 'POST' });
+          await loadOrders();
+        } catch (e) { showErr(e); }
+      });
+    });
+  }
+
+  async function loadOrders() {
+    clearErr();
+    const orders = await api('/me/sales-orders');
+    renderOrders(orders);
+  }
+
+  qs('btnCheckout').addEventListener('click', async () => {
+    clearErr();
+    try {
+      const lines = cartLines();
+      if (lines.length === 0) throw new Error('Keranjang kosong.');
+      await api('/sales-orders', { method: 'POST', body: JSON.stringify({ lines }) }); // creste SO (sales order)
+      cart.clear();
+      renderCart();
+      await loadOrders();
+      alert('Sales Order dibuat. Minta admin untuk confirm.');
+    } catch (e) { showErr(e); }
+  });
+
+  qs('btnClearCart').addEventListener('click', () => { cart.clear(); renderCart(); });
+
+  qs('btnRefresh').addEventListener('click', loadCatalog);
+  qs('btnRefreshOrders').addEventListener('click', loadOrders);
+
+  qs('btnLogout').addEventListener('click', () => {
+    clearToken();
+    location.href = '/ui/login';
+  });
+
+  (async () => {
+    try {
+      await ensureBuyer();
+      await loadCatalog();
+      renderCart();
+      await loadOrders();
+    } catch (e) {
+      showErr(e);
+      if ((e?.message || '').includes('Belum login')) setTimeout(() => location.href = '/ui/login', 700);
+    }
+  })();
+</script>
+</body>
+</html>
